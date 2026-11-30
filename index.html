@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutor de Lógica em Python</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, clear study tool for first-time programmers
+   IDEA: a study notebook beside a map of concepts that colours in as you learn
+   PICTURE: the concept graph itself, large, coloured by mastery
+   COLOUR and TYPE: Python blue + Python yellow accent; IBM Plex Sans + Plex Mono for code
+   LAYOUT: graph left, conversation right; stacks on phones */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6f9,#11161d);--panel:light-dark(#ffffff,#18202a);--ink:light-dark(#14202c,#e6edf3);--muted:light-dark(#5a6878,#9aa8b6);
+--line:light-dark(#d9dfe6,#2a3542);--blue:#2f6ea5;--blue-ink:light-dark(#245a88,#8cc0ec);--yellow:#ffd43b;
+--lock:light-dark(#e3e7ec,#2a323c);--lock-b:light-dark(#aab4bf,#56626e);
+--ini:light-dark(#fde2e2,#4a1f22);--ini-b:light-dark(#d63b3b,#ff7b7b);
+--pro:light-dark(#fff0c7,#4a3a12);--pro-b:light-dark(#c98a00,#ffc94d);
+--dom:light-dark(#dcf3e0,#173d23);--dom-b:light-dark(#2e8b47,#6fd38a);
+--code:light-dark(#f2f5f8,#0d1218)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+code,pre,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+header.top{background:var(--blue);color:#fff;padding:14px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+header.top h1{margin:0;font-size:20px;font-weight:700;letter-spacing:0}
+header.top h1 span{color:var(--yellow)}
+.status{font-size:14px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.status b{font-weight:600}
+main{max-width:1320px;margin:0 auto;padding:18px max(3vw,12px) 40px}
+.screen{display:none}.screen.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,3vw,28px)}
+.intro{max-width:720px;margin:4vh auto}
+.intro h2,.diag h2{font-size:clamp(26px,4vw,38px);line-height:1.1;margin:0 0 12px;text-wrap:balance}
+.intro p{color:var(--muted);margin:0 0 14px}
+label{font-weight:600;display:block;margin:14px 0 6px}
+input[type=text],textarea{width:100%;font:16px "IBM Plex Sans",sans-serif;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+textarea{font-family:"IBM Plex Mono",monospace;font-size:15px;min-height:52px;resize:vertical}
+button{font:600 15px "IBM Plex Sans",sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--blue);background:var(--blue);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--blue-ink);border-color:var(--line)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,.node:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.diag{max-width:760px;margin:2vh auto}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0 18px}.bar i{display:block;height:100%;background:var(--blue)}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opts button{background:var(--bg);color:var(--ink);border-color:var(--line);text-align:left;font-weight:500;padding:10px 14px;height:auto}
+.opts button:hover{border-color:var(--blue)}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0;font-size:14px;line-height:1.5;overflow-x:auto;white-space:pre}
+.grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:16px;align-items:start}
+.mapa h2,.conv h2{font-size:17px;margin:0 0 4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);margin:2px 0 8px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;border:2px solid;vertical-align:-2px;margin-right:5px}
+.fig{position:relative}.fig svg{width:100%;height:auto;display:block}
+.node{cursor:pointer}.node text{pointer-events:none}
+.conv{display:flex;flex-direction:column;height:calc(100vh - 120px);min-height:560px;position:sticky;top:12px}
+.msgs{flex:1;overflow-y:auto;padding:4px 4px 12px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:94%;padding:10px 13px;border-radius:12px;font-size:15px}
+.msg.t{background:var(--bg);border:1px solid var(--line);align-self:flex-start}
+.msg.a{background:var(--blue);color:#fff;align-self:flex-end;white-space:pre-wrap;font-family:"IBM Plex Mono",monospace;font-size:14px}
+.msg .tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:10px;margin-bottom:4px}
+.tag.ok{background:var(--dom);color:var(--dom-b)}.tag.no{background:var(--ini);color:var(--ini-b)}.tag.mid{background:var(--pro);color:var(--pro-b)}.tag.info{background:var(--code);color:var(--muted)}
+.msg .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.msg .acts button{min-height:38px;font-size:14px}
+.ask{border-top:1px solid var(--line);padding-top:10px;display:grid;gap:8px}
+.ask .row{display:flex;gap:8px;flex-wrap:wrap}.ask .row button{flex:1}
+.foot{font-size:13px;color:var(--muted);margin-top:18px}
+.sim{margin-top:18px}
+.sim summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+td.n,th.n{text-align:right}
+.thinking{color:var(--muted);font-style:italic}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.conv{height:auto;min-height:0;position:static}.msgs{max-height:60vh}}
+@media(prefers-reduced-motion:no-preference){.node rect{transition:fill .5s,stroke .5s}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Tutor de Lógica em <span>Python</span></h1>
+  <div class="status" id="status"></div>
+</header>
+<main>
+  <section class="screen on" id="s-inicio">
+    <div class="card intro">
+      <h2>Aprenda lógica de programação em Python, um conceito de cada vez</h2>
+      <p>O tutor acompanha 18 conceitos, de variáveis até funções que percorrem listas. Primeiro você faz um diagnóstico de 12 questões; depois estuda no chat, com exemplos resolvidos e dicas. Um conceito novo só é liberado quando você domina os conceitos de que ele depende.</p>
+      <p>Seu progresso fica só nesta aba: ao recarregar a página, tudo recomeça.</p>
+      <form id="f-inicio">
+        <label for="apelido">Como podemos te chamar?</label>
+        <input type="text" id="apelido" maxlength="30" placeholder="Seu apelido" autocomplete="off">
+        <p style="margin-top:16px"><button type="submit">Começar o diagnóstico</button></p>
+      </form>
+    </div>
+  </section>
+
+  <section class="screen" id="s-diag">
+    <div class="card diag">
+      <div class="mono" id="d-prog" style="font-size:14px;color:var(--muted)"></div>
+      <div class="bar"><i id="d-bar"></i></div>
+      <h2 id="d-tit">Diagnóstico</h2>
+      <div id="d-q"></div>
+      <div class="opts" id="d-opts"></div>
+    </div>
+  </section>
+
+  <section class="screen" id="s-estudo">
+    <div class="grid">
+      <div class="card mapa">
+        <h2>Grafo de conceitos</h2>
+        <div class="legend">
+          <span><i style="background:var(--lock);border-color:var(--lock-b)"></i>bloqueado</span>
+          <span><i style="background:var(--ini);border-color:var(--ini-b)"></i>iniciante (0–39)</span>
+          <span><i style="background:var(--pro);border-color:var(--pro-b)"></i>em progresso (40–74)</span>
+          <span><i style="background:var(--dom);border-color:var(--dom-b)"></i>dominado (75+)</span>
+        </div>
+        <div class="fig"><svg id="grafo" viewBox="0 0 752 606" role="img" aria-label="Grafo de conceitos colorido pelo domínio do aluno"></svg></div>
+        <p class="foot">Clique em um conceito liberado para estudá-lo. As setas vão do pré-requisito ao conceito que ele libera.</p>
+      </div>
+      <div class="card conv">
+        <h2 id="c-tit">Conversa com o tutor</h2>
+        <div class="msgs" id="msgs" aria-live="polite"></div>
+        <form class="ask" id="f-resp">
+          <label for="resp" style="margin:0">Sua resposta</label>
+          <textarea id="resp" placeholder="Digite a resposta (Enter envia, Shift+Enter quebra linha)"></textarea>
+          <div class="row"><button type="submit" id="b-env">Enviar</button><button type="button" class="ghost" id="b-dica">Pedir dica</button></div>
+        </form>
+      </div>
+    </div>
+    <details class="card sim" id="sim">
+      <summary>Cenários simulados (avaliação do tutor)</summary>
+      <p class="foot" style="margin-top:0">Roda três alunos fictícios no mesmo motor do tutor: diagnóstico e depois 30 perguntas no chat, sempre aceitando o conceito sugerido. As respostas são roteiros fixos; não há chamada ao modelo de linguagem.</p>
+      <button type="button" id="b-sim">Rodar os três cenários</button>
+      <div id="sim-out"></div>
+    </details>
+  </section>
+  <p class="foot" id="rodape">IMD0511 · IA Aplicada à Educação · UFRN. <span id="llm-st"></span></p>
+</main>
+
+<script>
+{
+/* ===================== MODELO DE DOMÍNIO ===================== */
+const COL={a:82,b:229,c:376,d:523,e:670}, R=k=>36+76*k;
+const CONC=[
+ {id:1,n:0,pre:[],nome:'Variáveis e atribuição',curto:'Variáveis',x:COL.c,y:R(0)},
+ {id:2,n:0,pre:[1],nome:'Tipos de dados',curto:'Tipos de dados',x:COL.c,y:R(1)},
+ {id:3,n:0,pre:[2],nome:'Entrada e saída',curto:'Entrada e saída',x:COL.e,y:R(2)},
+ {id:4,n:1,pre:[2],nome:'Operadores aritméticos',curto:'Aritméticos',x:COL.c,y:R(2)},
+ {id:5,n:1,pre:[2],nome:'Operadores relacionais',curto:'Relacionais',x:COL.b,y:R(2)},
+ {id:6,n:1,pre:[5],nome:'Operadores lógicos',curto:'Lógicos',x:COL.a,y:R(3)},
+ {id:7,n:2,pre:[5],nome:'Condicional simples (if)',curto:'if simples',x:COL.b,y:R(3)},
+ {id:8,n:2,pre:[7],nome:'if / else / elif',curto:'if / else / elif',x:COL.b,y:R(4)},
+ {id:9,n:2,pre:[8,6],nome:'Condições compostas e aninhadas',curto:'Cond. compostas',x:COL.a,y:R(5)},
+ {id:10,n:3,pre:[7,4],nome:'Laço while',curto:'Laço while',x:COL.c,y:R(4)},
+ {id:11,n:3,pre:[10],nome:'Laço for com range',curto:'for e range',x:COL.c,y:R(5)},
+ {id:12,n:3,pre:[10],nome:'Contadores e acumuladores',curto:'Acumuladores',x:COL.d,y:R(5)},
+ {id:13,n:3,pre:[11,8],nome:'Condicional dentro do laço e break',curto:'if no laço/break',x:COL.b,y:R(6)},
+ {id:14,n:4,pre:[2],nome:'Listas: criação, índice e len',curto:'Listas',x:COL.d,y:R(2)},
+ {id:15,n:4,pre:[14,11],nome:'Percorrer lista com for',curto:'Percorrer lista',x:COL.c,y:R(6)},
+ {id:16,n:4,pre:[3],nome:'Funções: def e chamada',curto:'Funções: def',x:COL.e,y:R(3)},
+ {id:17,n:4,pre:[16],nome:'Parâmetros e return',curto:'Param. e return',x:COL.e,y:R(4)},
+ {id:18,n:4,pre:[17,15,12],nome:'Função que processa lista',curto:'Função c/ lista',x:COL.d,y:R(7)}];
+const CB={};CONC.forEach(c=>CB[c.id]=c);
+
+/* Exemplos resolvidos: [código, explicação] */
+const EX={
+1:["x = 10\nx = x - 3\nprint(x)    # 7","Atribuição guarda um valor numa variável. Na segunda linha, o lado direito (10 - 3) é calculado primeiro e o resultado passa a ser o novo valor de x."],
+2:["print(type(5))     # <class 'int'>\nprint(type(5.0))   # <class 'float'>\nprint(type('5'))   # <class 'str'>\nprint(5 > 3)       # True  (bool)","O tipo diz o que dá para fazer com o valor. '5' entre aspas é texto (str), não número."],
+3:["n = input()     # o usuário digita 3\nprint(n * 2)    # 33  (texto repetido)\nn = int(n)\nprint(n * 2)    # 6","input() sempre devolve texto. Para fazer contas, converta com int() ou float()."],
+4:["print(7 / 2)      # 3.5\nprint(7 // 2)     # 3   divisão inteira\nprint(7 % 2)      # 1   resto\nprint(2 + 3 * 2)  # 8   * vem antes de +","/ dá resultado com vírgula, // descarta a parte decimal e % dá o resto da divisão."],
+5:["x = 5\nprint(x == 5)   # True\nprint(x != 5)   # False\nprint(x >= 6)   # False","Operadores relacionais comparam dois valores e devolvem True ou False. Um = atribui; dois == comparam."],
+6:["x = 7\nprint(x > 0 and x < 10)   # True: as duas são verdadeiras\nprint(x < 0 or x > 5)     # True: basta uma\nprint(not x > 5)          # False","and exige as duas condições, or exige pelo menos uma, not inverte o resultado."],
+7:["nota = 8\nif nota >= 6:\n    print('aprovado')   # roda, pois 8 >= 6\nprint('fim')            # roda sempre","O bloco com recuo só roda se a condição for True. O que está fora do recuo roda sempre."],
+8:["t = 22\nif t > 30:\n    print('quente')\nelif t > 20:\n    print('agradável')   # este\nelse:\n    print('frio')","Python testa de cima para baixo e executa só o primeiro bloco cuja condição é True."],
+9:["x = 6\nif x > 5 and x % 2 == 0:\n    print('grande e par')     # este\nelif x > 5:\n    print('grande e ímpar')\nelse:\n    print('pequeno')","Uma condição composta junta testes com and/or. Se a primeira condição já é verdadeira, os elif seguintes nem são testados."],
+10:["i = 1\nwhile i <= 3:\n    print(i)      # 1, 2, 3\n    i = i + 1     # sem esta linha o laço não termina\nprint('fim')","O while repete o bloco enquanto a condição for True. Algo dentro do laço precisa mudar a condição."],
+11:["for i in range(3):\n    print(i)        # 0, 1, 2\n\n# é o mesmo que:\ni = 0\nwhile i < 3:\n    print(i)\n    i = i + 1","range(n) gera os números de 0 até n-1. O for cuida do contador sozinho."],
+12:["soma = 0          # começa no neutro da soma\ni = 1\nwhile i <= 4:\n    soma = soma + i   # 1, 3, 6, 10\n    i = i + 1\nprint(soma)       # 10","Um acumulador começa antes do laço e é atualizado a cada volta; um contador soma 1 a cada vez."],
+13:["for i in range(10):\n    if i % 3 == 0:\n        print(i)    # 0, 3, 6, 9\n\nfor i in range(10):\n    if i == 4:\n        break       # sai do laço\n    print(i)        # 0, 1, 2, 3","Um if dentro do laço filtra as voltas; break interrompe o laço na hora."],
+14:["L = [10, 20, 30]\nprint(L[0])    # 10  (o índice começa em 0)\nprint(L[-1])   # 30  (o último)\nprint(len(L))  # 3\nL.append(40)   # agora L é [10, 20, 30, 40]","Uma lista guarda vários valores em ordem. O primeiro tem índice 0."],
+15:["notas = [7, 5, 9]\nfor n in notas:\n    print(n * 10)   # 70, 50, 90","O for passa por cada elemento da lista, em ordem; a variável n recebe um elemento por vez."],
+16:["def saudacao():\n    print('Olá!')\n\nsaudacao()   # Olá!\nsaudacao()   # Olá!","def só define a função; o código dentro dela roda quando ela é chamada."],
+17:["def dobro(x):\n    return x * 2\n\nr = dobro(5)\nprint(r)      # 10","O parâmetro x recebe o valor passado na chamada; return devolve o resultado para quem chamou."],
+18:["def soma_positivos(lista):\n    s = 0\n    for x in lista:\n        if x > 0:\n            s = s + x\n    return s\n\nprint(soma_positivos([3, -1, 4]))   # 7","Função, laço e acumulador juntos: s guarda a soma parcial e a função devolve o total no fim."]};
+
+/* Banco de perguntas: [enunciado, resposta, alternativas aceitas, dica, solução comentada, palavras-chave (só para respostas abertas sem modelo)] */
+const Q={
+1:[["x = 3\nx = x + 2\nprint(x)\n\nO que aparece?","5",[],"A segunda linha usa o valor atual de x e guarda o resultado de volta em x.","x começa em 3; x + 2 vale 5, que passa a ser o novo valor de x."],
+ ["a = 5\nb = a\na = 10\nprint(b)\n\nO que aparece?","5",[],"b = a copia o valor que a tinha naquele momento. Mudar a depois não muda b.","b recebeu 5 na segunda linha. A terceira linha muda só a; b continua 5."],
+ ["Qual a diferença entre x = 7 e x == 7?","x = 7 atribui o valor 7 a x; x == 7 compara se x vale 7 (True ou False).",[],"Um dos dois guarda um valor; o outro faz uma pergunta.","= é atribuição (guarda 7 em x). == é comparação: devolve True se x vale 7 e False se não.",["atrib","guard","compar","igual","pergunt"]],
+ ["nome = 'Ana'\nnome = nome + '!'\nprint(nome)\n\nO que aparece?","Ana!",[],"O + junta textos. O resultado volta para a mesma variável.","'Ana' + '!' forma 'Ana!', que é guardado em nome."],
+ ["n = 2\nn = n * n\nn = n + 1\nprint(n)\n\nO que aparece?","5",[],"Siga linha por linha, anotando o valor de n depois de cada uma.","n vale 2, depois 2 * 2 = 4, depois 4 + 1 = 5."],
+ ["a = 1\nb = 2\na = b\nb = a\nprint(a, b)\n\nO que aparece?","2 2",[],"Depois de a = b, quanto vale a? E o que b = a copia?","a = b faz a valer 2. Depois, b = a copia esse 2. Os dois valem 2."]],
+2:[["print(type(3.0))\n\nO que aparece?","<class 'float'>",["float"],"3.0 tem ponto decimal.","Números com ponto decimal são do tipo float."],
+ ["Qual é o tipo do valor \"42\" (com aspas)?","str",["string","texto","<class 'str'>"],"Repare nas aspas.","Entre aspas, 42 é texto: tipo str."],
+ ["print(7 / 2)\n\nO que aparece?","3.5",[],"A divisão com uma barra só sempre dá um número com ponto decimal.","7 / 2 = 3.5, um float."],
+ ["print(int('8') + 1)\n\nO que aparece?","9",[],"int('8') transforma o texto '8' em número.","int('8') vale 8; 8 + 1 = 9."],
+ ["print('8' + '1')\n\nO que aparece?","81",[],"Os dois valores estão entre aspas. O que o + faz com textos?","Com textos, + junta: '8' + '1' = '81'."],
+ ["print(bool(0))\n\nO que aparece?","False",[],"Em Python, o número zero conta como falso.","bool(0) é False; qualquer outro número dá True."]],
+3:[["n = input()      # o usuário digita 4\nprint(n * 2)\n\nO que aparece?","44",[],"input() devolve texto. O que * 2 faz com um texto?","n é o texto '4'; texto * 2 repete o texto: '44'."],
+ ["n = int(input())   # o usuário digita 4\nprint(n * 2)\n\nO que aparece?","8",[],"Agora o texto foi convertido em número antes da conta.","int('4') vale 4; 4 * 2 = 8."],
+ ["print('a', 'b')\n\nO que aparece?","a b",[],"Quando print recebe vários valores separados por vírgula, ele coloca algo entre eles.","print separa os valores com um espaço: a b."],
+ ["print('a' + 'b')\n\nO que aparece?","ab",[],"Aqui não há vírgula: os textos são juntados antes de imprimir.","'a' + 'b' = 'ab', sem espaço."],
+ ["Que função converte o texto digitado em um número inteiro?","int",["int()"],"É a mesma palavra do tipo dos números inteiros.","int() converte texto em número inteiro, por exemplo int('5') vale 5."],
+ ["idade = input()     # o usuário digita 20\nprint(type(idade))\n\nO que aparece?","<class 'str'>",["str","string"],"Lembre-se do que input() sempre devolve.","input() devolve texto, mesmo quando o usuário digita números: str."]],
+4:[["print(7 // 2)\n\nO que aparece?","3",[],"// é a divisão inteira: descarta a parte decimal.","7 / 2 = 3.5; sem a parte decimal fica 3."],
+ ["print(7 % 2)\n\nO que aparece?","1",[],"% dá o resto da divisão.","7 dividido por 2 dá 3 e sobra 1."],
+ ["print(2 + 3 * 4)\n\nO que aparece?","14",[],"Multiplicação vem antes da soma.","3 * 4 = 12; 2 + 12 = 14."],
+ ["print((2 + 3) * 4)\n\nO que aparece?","20",[],"Os parênteses são calculados primeiro.","2 + 3 = 5; 5 * 4 = 20."],
+ ["print(2 ** 3)\n\nO que aparece?","8",[],"** é potência.","2 elevado a 3 = 2 * 2 * 2 = 8."],
+ ["print(10 / 4)\n\nO que aparece?","2.5",[],"A barra simples mantém a parte decimal.","10 / 4 = 2.5."]],
+5:[["print(3 > 2)\n\nO que aparece?","True",[],"Uma comparação sempre devolve True ou False.","3 é maior que 2: True."],
+ ["print(5 == 5.0)\n\nO que aparece?","True",[],"== compara os valores, mesmo que um seja int e outro float.","5 e 5.0 têm o mesmo valor: True."],
+ ["print(4 != 4)\n\nO que aparece?","False",[],"!= pergunta se os valores são diferentes.","4 não é diferente de 4: False."],
+ ["print('a' == 'A')\n\nO que aparece?","False",[],"Para Python, letra minúscula e maiúscula são caracteres diferentes.","'a' e 'A' são diferentes: False."],
+ ["x = 10\nprint(x >= 10)\n\nO que aparece?","True",[],">= aceita o caso de serem iguais.","10 é maior ou igual a 10: True."],
+ ["print(2 < 1)\n\nO que aparece?","False",[],"Leia como uma pergunta: 2 é menor que 1?","2 não é menor que 1: False."]],
+6:[["print(True and False)\n\nO que aparece?","False",[],"and só dá True se os dois lados forem True.","Um dos lados é False, então o resultado é False."],
+ ["print(True or False)\n\nO que aparece?","True",[],"or dá True se pelo menos um lado for True.","Um lado é True, então o resultado é True."],
+ ["print(not True)\n\nO que aparece?","False",[],"not inverte o valor.","O contrário de True é False."],
+ ["x = 5\nprint(x > 3 and x < 10)\n\nO que aparece?","True",[],"Teste cada lado separadamente com x = 5.","5 > 3 é True e 5 < 10 é True: True and True = True."],
+ ["x = 12\nprint(x < 3 or x > 10)\n\nO que aparece?","True",[],"Com or, basta um lado ser verdadeiro.","12 < 3 é False, mas 12 > 10 é True: o resultado é True."],
+ ["print(not (2 > 1 and 3 > 4))\n\nO que aparece?","True",[],"Resolva primeiro o que está dentro dos parênteses.","2 > 1 é True, 3 > 4 é False; True and False = False; not False = True."]],
+7:[["x = 8\nif x > 5:\n    print('grande')\nprint('fim')\n\nO que aparece?","grande fim",[],"Teste a condição com x = 8. E a última linha está dentro do if?","8 > 5 é True, então aparece grande; fim está fora do if e aparece sempre."],
+ ["x = 3\nif x > 5:\n    print('grande')\nprint('fim')\n\nO que aparece?","fim",[],"A condição é verdadeira para x = 3?","3 > 5 é False: o bloco do if é pulado e só aparece fim."],
+ ["nota = 7\nif nota >= 6:\n    print('aprovado')\n\nO que aparece?","aprovado",[],"Compare 7 com 6.","7 >= 6 é True: aparece aprovado."],
+ ["x = 0\nif x:\n    print('sim')\nprint('não')\n\nO que aparece?","não",[],"Como o número 0 é tratado numa condição?","0 conta como falso: o if é pulado e só aparece não."],
+ ["idade = 15\nif idade >= 18:\n    print('adulto')\nprint('ok')\n\nO que aparece?","ok",[],"15 é maior ou igual a 18?","A condição é False; só a linha fora do if roda: ok."],
+ ["x = 4\nif x % 2 == 0:\n    print('par')\n\nO que aparece?","par",[],"Quanto vale 4 % 2?","4 % 2 é 0, então a condição é True: par."]],
+8:[["x = 3\nif x > 5:\n    print('A')\nelse:\n    print('B')\n\nO que aparece?","B",[],"Se a condição do if é falsa, quem roda?","3 > 5 é False, então roda o else: B."],
+ ["nota = 8\nif nota >= 9:\n    print('A')\nelif nota >= 7:\n    print('B')\nelse:\n    print('C')\n\nO que aparece?","B",[],"Teste as condições de cima para baixo e pare na primeira verdadeira.","8 >= 9 é False; 8 >= 7 é True: B."],
+ ["nota = 9.5\nif nota >= 9:\n    print('A')\nelif nota >= 7:\n    print('B')\nelse:\n    print('C')\n\nO que aparece?","A",[],"A primeira condição já é verdadeira?","9.5 >= 9 é True: aparece A e o resto é pulado."],
+ ["x = 0\nif x > 0:\n    print('positivo')\nelif x < 0:\n    print('negativo')\nelse:\n    print('zero')\n\nO que aparece?","zero",[],"0 é maior que 0? É menor?","As duas condições são falsas, então roda o else: zero."],
+ ["t = 35\nif t > 25:\n    print('quente')\nelif t > 30:\n    print('muito quente')\n\nO que aparece?","quente",[],"A ordem importa: qual condição é testada primeiro?","35 > 25 já é True, então aparece quente e o elif nem é testado."],
+ ["x = 10\nif x > 5:\n    print('a')\nif x > 8:\n    print('b')\n\nO que aparece?","a b",[],"Aqui são dois if separados, não um elif.","Os dois if são testados: 10 > 5 e 10 > 8 são True, aparece a e depois b."]],
+9:[["x = 7\nif x > 5 and x % 2 == 0:\n    print('A')\nelif x > 5:\n    print('B')\nelse:\n    print('C')\n\nO que aparece?","B",[],"7 é maior que 5, mas é par?","x % 2 == 0 é False para 7, então o primeiro teste falha; x > 5 é True: B."],
+ ["x = 4\nif x > 5 and x % 2 == 0:\n    print('A')\nelif x > 5:\n    print('B')\nelse:\n    print('C')\n\nO que aparece?","C",[],"4 é maior que 5?","4 > 5 é False, então as duas primeiras condições falham: C."],
+ ["x = 8\nif x > 5 and x % 2 == 0:\n    print('A')\nelif x > 5:\n    print('B')\nelse:\n    print('C')\n\nO que aparece?","A",[],"Teste as duas partes do and com x = 8.","8 > 5 é True e 8 é par: A."],
+ ["a = 5\nb = 10\nif a > 3:\n    if b > 20:\n        print('X')\n    else:\n        print('Y')\n\nO que aparece?","Y",[],"Entre no primeiro if e depois teste o de dentro.","a > 3 é True; dentro, b > 20 é False, então roda o else interno: Y."],
+ ["idade = 16\nautorizado = True\nif idade >= 18 or autorizado:\n    print('entra')\nelse:\n    print('não entra')\n\nO que aparece?","entra",[],"Com or, basta uma das condições.","idade >= 18 é False, mas autorizado é True: entra."],
+ ["x = 15\nif not (x > 10):\n    print('P')\nelse:\n    print('Q')\n\nO que aparece?","Q",[],"Resolva o parêntese e depois aplique o not.","x > 10 é True; not True é False; roda o else: Q."]],
+10:[["i = 0\nwhile i < 3:\n    print(i)\n    i = i + 1\n\nO que aparece?","0 1 2",[],"Anote o valor de i a cada volta e pare quando a condição ficar falsa.","i vale 0, 1 e 2 dentro do laço; com 3 a condição falha."],
+ ["i = 5\nwhile i > 0:\n    i = i - 2\nprint(i)\n\nO que aparece?","-1",[],"Faça as voltas: 5, 3, 1... e depois?","i passa por 5, 3, 1 e -1; com -1 a condição falha e -1 é impresso."],
+ ["i = 0\nwhile i < 4:\n    print('oi')\n    i = i + 1\n\nQuantas vezes 'oi' aparece?","4",["4 vezes","quatro"],"Conte os valores de i que fazem i < 4 ser verdadeiro.","i vale 0, 1, 2 e 3: quatro voltas."],
+ ["i = 1\nwhile i < 10:\n    i = i * 2\nprint(i)\n\nO que aparece?","16",[],"O valor dobra a cada volta: 1, 2, 4...","1, 2, 4, 8 e 16; com 16 a condição falha."],
+ ["i = 0\nwhile i < 5:\n    print(i)\n\nPor que este laço nunca termina?","Porque i nunca muda: falta i = i + 1 dentro do laço, então i < 5 é sempre verdadeiro.",[],"O que muda a cada volta do laço?","i continua 0 para sempre, então a condição nunca fica falsa. Falta i = i + 1 no bloco.",["muda","increment","aument","i = i + 1","i += 1","i+=1","sempre"]],
+ ["n = 3\nwhile n > 0:\n    print(n)\n    n = n - 1\n\nO que aparece?","3 2 1",[],"Agora o contador diminui.","n vale 3, 2 e 1 dentro do laço; com 0 a condição falha."]],
+11:[["for i in range(3):\n    print(i)\n\nO que aparece?","0 1 2",[],"range(3) começa em 0 e não inclui o 3.","range(3) gera 0, 1 e 2."],
+ ["for i in range(1, 4):\n    print(i)\n\nO que aparece?","1 2 3",[],"O segundo número de range não entra.","range(1, 4) gera 1, 2 e 3."],
+ ["for i in range(0, 10, 3):\n    print(i)\n\nO que aparece?","0 3 6 9",[],"O terceiro número é o passo.","De 3 em 3, começando em 0 e parando antes de 10: 0, 3, 6, 9."],
+ ["for i in range(5):\n    print('x')\n\nQuantas vezes 'x' aparece?","5",["5 vezes","cinco"],"Quantos números range(5) gera?","range(5) gera 0 a 4: cinco voltas."],
+ ["for i in range(3, 0, -1):\n    print(i)\n\nO que aparece?","3 2 1",[],"Passo negativo conta para trás; o 0 entra?","De 3 para trás, parando antes de 0: 3, 2, 1."],
+ ["for letra in 'oi':\n    print(letra)\n\nO que aparece?","o i",[],"O for também percorre as letras de um texto.","O texto 'oi' tem duas letras: o e i."]],
+12:[["soma = 0\ni = 1\nwhile i <= 3:\n    soma = soma + i\n    i = i + 1\nprint(soma)\n\nO que aparece?","6",[],"Anote soma a cada volta.","soma vira 1, depois 3, depois 6."],
+ ["total = 1\ni = 1\nwhile i <= 4:\n    total = total * i\n    i = i + 1\nprint(total)\n\nO que aparece?","24",[],"Aqui o acumulador multiplica.","1 * 1 * 2 * 3 * 4 = 24."],
+ ["cont = 0\ni = 0\nwhile i < 10:\n    cont = cont + 1\n    i = i + 2\nprint(cont)\n\nO que aparece?","5",[],"cont soma 1 a cada volta. Quantas voltas há?","i vale 0, 2, 4, 6 e 8: cinco voltas, cont = 5."],
+ ["soma = 0\nn = 5\nwhile n > 0:\n    soma = soma + n\n    n = n - 1\nprint(soma)\n\nO que aparece?","15",[],"Some 5, 4, 3, 2 e 1.","5 + 4 + 3 + 2 + 1 = 15."],
+ ["Escreva um programa que leia um número n e imprima a soma dos números pares de 1 até n.","n = int(input())\nsoma = 0\ni = 2\nwhile i <= n:\n    soma = soma + i\n    i = i + 2\nprint(soma)",[],"Comece um acumulador em 0 e percorra só os pares (ou teste i % 2 == 0).","Uma solução: comece soma = 0 e i = 2; enquanto i <= n, some i e avance de 2 em 2; no fim, imprima soma.",["%","+ 2","+= 2","range(2"]],
+ ["Por que a variável soma precisa começar com 0, antes do laço, em soma = soma + x?","Porque 0 é o valor neutro da soma: começar com 0 não altera o resultado, e a variável precisa existir antes da primeira volta.",[],"O que aconteceria se soma começasse com outro valor, ou não existisse?","0 não altera a soma (é o neutro) e a variável precisa existir antes de ser usada na primeira volta.",["neutro","não altera","não muda","existir","antes"]]],
+13:[["for i in range(6):\n    if i % 2 == 0:\n        print(i)\n\nO que aparece?","0 2 4",[],"Só os valores que passam no if são impressos.","Dos números 0 a 5, os pares são 0, 2 e 4."],
+ ["for i in range(10):\n    if i == 3:\n        break\n    print(i)\n\nO que aparece?","0 1 2",[],"O break acontece antes ou depois do print quando i é 3?","Quando i é 3, o break sai do laço antes de imprimir: 0, 1, 2."],
+ ["cont = 0\nfor i in range(1, 11):\n    if i % 5 == 0:\n        cont = cont + 1\nprint(cont)\n\nO que aparece?","2",[],"Quais números de 1 a 10 são múltiplos de 5?","5 e 10: cont vale 2."],
+ ["for i in range(5):\n    if i == 2:\n        break\nprint('fim', i)\n\nO que aparece?","fim 2",[],"Qual o valor de i quando o laço é interrompido?","O break acontece com i = 2, e i continua valendo 2 depois do laço."],
+ ["for i in range(1, 6):\n    if i > 3:\n        print('grande')\n    else:\n        print('pequeno')\n\nQuantas vezes 'grande' aparece?","2",["2 vezes","duas"],"Quais valores de 1 a 5 são maiores que 3?","4 e 5: duas vezes."],
+ ["for i in range(2, 10):\n    if 15 % i == 0:\n        print(i)\n        break\n\nO que aparece?","3",[],"Procure o primeiro divisor de 15 a partir de 2.","15 % 2 não é 0; 15 % 3 é 0: imprime 3 e para."]],
+14:[["L = [4, 7, 9]\nprint(L[0])\n\nO que aparece?","4",[],"O índice começa em 0.","L[0] é o primeiro elemento: 4."],
+ ["L = [4, 7, 9]\nprint(L[-1])\n\nO que aparece?","9",[],"Índices negativos contam a partir do fim.","L[-1] é o último elemento: 9."],
+ ["L = [4, 7, 9]\nprint(len(L))\n\nO que aparece?","3",[],"len conta os elementos.","A lista tem três elementos."],
+ ["L = [1, 2]\nL.append(5)\nprint(L)\n\nO que aparece?","[1, 2, 5]",[],"append coloca o valor no fim.","append(5) acrescenta 5 no fim: [1, 2, 5]."],
+ ["L = [10, 20, 30]\nL[1] = 99\nprint(L)\n\nO que aparece?","[10, 99, 30]",[],"Qual posição tem índice 1?","O índice 1 é o segundo elemento, trocado por 99."],
+ ["L = ['a', 'b', 'c']\nprint(L[1])\n\nO que aparece?","b",[],"O primeiro tem índice 0.","L[1] é o segundo elemento: b."]],
+15:[["for x in [3, 5, 7]:\n    print(x * 2)\n\nO que aparece?","6 10 14",[],"x recebe cada elemento, um por vez.","Cada elemento é dobrado: 6, 10, 14."],
+ ["L = [2, 4, 6]\nfor i in range(len(L)):\n    print(i, L[i])\n\nO que aparece?","0 2 1 4 2 6",[],"i é o índice; L[i] é o elemento naquela posição.","As linhas são 0 2, 1 4 e 2 6."],
+ ["for nome in ['Ana', 'Bia']:\n    print('Oi', nome)\n\nO que aparece?","Oi Ana Oi Bia",[],"Uma linha por elemento da lista.","Aparece Oi Ana e depois Oi Bia."],
+ ["L = [5, 8, 1]\nfor x in L:\n    if x > 4:\n        print(x)\n\nO que aparece?","5 8",[],"Quais elementos são maiores que 4?","5 e 8 passam no if; 1 não."],
+ ["for x in [1, 1, 1, 1]:\n    print('volta')\n\nQuantas vezes 'volta' aparece?","4",["4 vezes","quatro"],"O for roda uma vez por elemento, mesmo que se repitam.","A lista tem 4 elementos: 4 voltas."],
+ ["L = [1, 2, 3]\nfor x in L:\n    x = x * 10\nprint(L)\n\nO que aparece?","[1, 2, 3]",[],"Mudar x muda a lista?","x é uma cópia de cada valor; mudar x não altera L, que continua [1, 2, 3]."]],
+16:[["def ola():\n    print('olá')\n\nola()\nola()\n\nO que aparece?","olá olá",["ola ola"],"Quantas vezes a função é chamada?","A função é chamada duas vezes: olá, olá."],
+ ["def oi():\n    print('oi')\n\nprint('fim')\n\nO que aparece?","fim",[],"A função oi é chamada em algum lugar?","oi() nunca é chamada; só aparece fim."],
+ ["def linha():\n    print('--')\n\nprint('a')\nlinha()\nprint('b')\n\nO que aparece?","a -- b",[],"Siga a ordem das linhas fora da função.","a, depois a chamada imprime --, depois b."],
+ ["Qual palavra-chave define uma função em Python?","def",[],"São as três primeiras letras de \"define\".","Funções são definidas com def."],
+ ["def f():\n    print(1)\n    print(2)\n\nprint(3)\nf()\n\nO que aparece?","3 1 2",[],"O que roda primeiro: print(3) ou a chamada f()?","print(3) vem antes da chamada; depois f() imprime 1 e 2."],
+ ["O que acontece se o programa chamar uma função antes da linha do def que a define?","Dá erro (NameError): a função ainda não existe quando é chamada.",[],"Python lê o programa de cima para baixo.","Python ainda não conhece a função naquele ponto e mostra NameError.",["erro","nameerror","não exist","não defin","nao exist","nao defin"]]],
+17:[["def dobro(x):\n    return x * 2\n\nprint(dobro(4))\n\nO que aparece?","8",[],"x recebe 4.","dobro(4) devolve 4 * 2 = 8."],
+ ["def soma(a, b):\n    return a + b\n\nprint(soma(2, 3))\n\nO que aparece?","5",[],"a recebe 2 e b recebe 3.","2 + 3 = 5."],
+ ["def f(x):\n    x + 1\n\nprint(f(1))\n\nO que aparece?","None",[],"A função devolve alguma coisa?","Sem return, a função devolve None."],
+ ["def area(b, h):\n    return b * h / 2\n\nprint(area(4, 3))\n\nO que aparece?","6.0",[],"A barra simples devolve float.","4 * 3 / 2 = 6.0."],
+ ["def maior(a, b):\n    if a > b:\n        return a\n    return b\n\nprint(maior(3, 9))\n\nO que aparece?","9",[],"3 > 9 é verdadeiro?","3 > 9 é False, então a função devolve b, que é 9."],
+ ["def f(x):\n    return x\n    print('nunca')\n\nprint(f(5))\n\nO que aparece?","5",[],"O que acontece com o código depois de um return?","return encerra a função; print('nunca') não roda. Aparece 5."]],
+18:[["def soma_lista(L):\n    s = 0\n    for x in L:\n        s = s + x\n    return s\n\nprint(soma_lista([1, 2, 3]))\n\nO que aparece?","6",[],"s acumula cada elemento.","1 + 2 + 3 = 6."],
+ ["Escreva uma função maior(lista) que devolve o maior valor da lista, sem usar max().","def maior(lista):\n    m = lista[0]\n    for x in lista:\n        if x > m:\n            m = x\n    return m",[],"Guarde o maior visto até agora numa variável e compare com cada elemento.","Comece m com o primeiro elemento; percorra a lista trocando m sempre que achar um valor maior; devolva m.",["def","return","for"]],
+ ["def conta_pares(L):\n    c = 0\n    for x in L:\n        if x % 2 == 0:\n            c = c + 1\n    return c\n\nprint(conta_pares([1, 2, 4, 6]))\n\nO que aparece?","3",[],"Quantos elementos são pares?","2, 4 e 6 são pares: 3."],
+ ["def media(L):\n    s = 0\n    for x in L:\n        s = s + x\n    return s / len(L)\n\nprint(media([2, 4, 6]))\n\nO que aparece?","4.0",[],"Some e divida pela quantidade.","(2 + 4 + 6) / 3 = 4.0."],
+ ["Escreva uma função soma_pares(L) que devolve a soma dos números pares da lista L.","def soma_pares(L):\n    s = 0\n    for x in L:\n        if x % 2 == 0:\n            s = s + x\n    return s",[],"Junte o filtro (if x % 2 == 0) com o acumulador.","Comece s = 0; para cada x da lista, se x for par, some em s; devolva s.",["def","return","%"]],
+ ["def filtra(L):\n    r = []\n    for x in L:\n        if x > 0:\n            r.append(x)\n    return r\n\nprint(filtra([-1, 3, 0, 5]))\n\nO que aparece?","[3, 5]",[],"Só entram na nova lista os valores maiores que 0.","-1 e 0 não passam no if: [3, 5]."]]};
+
+/* Diagnóstico: [conceito, enunciado, opções, índice da certa] */
+const DIAG=[
+ [1,"x = 4\nx = x + 1\n\nQuanto vale x?",["4","5","x + 1","Dá erro"],1],
+ [2,"Qual é o tipo do valor 3.5?",["int","float","str","bool"],1],
+ [3,"O que input() devolve?",["Um número inteiro","Um texto (str)","Uma lista","Nada"],1],
+ [4,"Quanto vale 7 % 3?",["1","2","2.33","21"],0],
+ [5,"print(4 == 4.0)\n\nO que aparece?",["True","False","Dá erro","4"],0],
+ [6,"print(True and not True)\n\nO que aparece?",["True","False","None","Dá erro"],1],
+ [7,"x = 2\nif x > 5:\n    print('A')\nprint('B')\n\nO que aparece?",["A e B","Só B","Só A","Nada"],1],
+ [8,"x = 7\nif x > 8:\n    print('A')\nelif x > 5:\n    print('B')\nelse:\n    print('C')\n\nO que aparece?",["A","B","C","B e C"],1],
+ [10,"i = 0\nwhile i < 3:\n    i = i + 1\nprint(i)\n\nO que aparece?",["2","3","4","O laço não termina"],1],
+ [11,"Quantos números range(2, 6) gera?",["3","4","5","6"],1],
+ [14,"L = [5, 6, 7]\nprint(L[1])\n\nO que aparece?",["5","6","7","Dá erro"],1],
+ [16,"def oi():\n    print('oi')\n\n(o programa termina aqui, sem chamar oi())\nO que aparece?",["oi","Nada","Dá erro","None"],1]];
+
+/* ===================== MODELO DE ALUNO (regra) ===================== */
+const DOM=75, GANHO={diag_ok:25,diag_erro:0,primeira:15,dica:7,parcial:5,erro:-5};
+const clamp=v=>Math.max(0,Math.min(100,v));
+const liberadoN=(nt,c)=>CB[c].pre.every(p=>nt[p]>=DOM);
+const faixaN=(nt,c)=>!liberadoN(nt,c)?'bloqueado':nt[c]>=DOM?'dominado':nt[c]>=40?'progresso':'iniciante';
+const proximoN=nt=>{const cs=CONC.filter(c=>liberadoN(nt,c.id)&&nt[c.id]<DOM);cs.sort((x,y)=>x.n-y.n||nt[x.id]-nt[y.id]||x.id-y.id);return cs.length?cs[0].id:null};
+const novoNotas=()=>{const nt={};CONC.forEach(c=>nt[c.id]=0);return nt};
+const NOMEF={bloqueado:'bloqueado',iniciante:'iniciante',progresso:'em progresso',dominado:'dominado'};
+
+/* ===================== ESTADO DA SESSÃO ===================== */
+const S={apelido:'',notas:novoNotas(),fase:'inicio',di:0,atual:null,qi:{},q:null,errSeg:{},ocupado:false};
+CONC.forEach(c=>{S.qi[c.id]=0;S.errSeg[c.id]=0});
+let SAMPLE=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+
+function tela(n){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+n));S.fase=n;status()}
+function status(){
+  const el=$('status');
+  if(S.fase!=='estudo'){el.innerHTML=S.apelido?'<span>Aluno: <b>'+esc(S.apelido)+'</b></span>':'';return}
+  const dom=CONC.filter(c=>faixaN(S.notas,c.id)==='dominado').length, px=proximoN(S.notas);
+  let h='<span>Aluno: <b>'+esc(S.apelido)+'</b></span><span>Dominados: <b>'+dom+' de 18</b></span>';
+  if(S.atual){const c=S.atual;h+='<span>Estudando: <b>C'+c+' '+esc(CB[c].curto)+'</b> · nota <b>'+S.notas[c]+'</b> ('+NOMEF[faixaN(S.notas,c)]+')</span>'}
+  if(px&&px!==S.atual)h+='<span>Sugestão: <b>C'+px+' '+esc(CB[px].curto)+'</b></span>';
+  el.innerHTML=h;
+}
+
+/* ===================== GRAFO ===================== */
+function desenhar(){
+  const nt=S.notas, W=124,H=44;
+  let e='';
+  const line=(x1,y1,x2,y2)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" marker-end="url(#ar)"/>';
+  CONC.forEach(c=>c.pre.forEach(p=>{const a=CB[p];
+    if(p===14&&c.id===15)e+='<path d="M'+(a.x-62)+' '+a.y+'H449V'+c.y+'H'+(c.x+62)+'" fill="none" marker-end="url(#ar)"/>';
+    else if(p===17&&c.id===18)e+='<path d="M'+a.x+' '+(a.y+22)+'V'+c.y+'H'+(c.x+62)+'" fill="none" marker-end="url(#ar)"/>';
+    else e+=line(a.x,a.y+22,c.x,c.y-22)}));
+  const cor={bloqueado:['--lock','--lock-b'],iniciante:['--ini','--ini-b'],progresso:['--pro','--pro-b'],dominado:['--dom','--dom-b']};
+  let n='';
+  CONC.forEach(c=>{const f=faixaN(nt,c.id),[bg,bd]=cor[f],cur=S.atual===c.id;
+    n+='<g class="node" tabindex="0" role="button" data-c="'+c.id+'" aria-label="C'+c.id+' '+esc(c.nome)+', nota '+nt[c.id]+', '+NOMEF[f]+'">'+
+    '<rect x="'+(c.x-W/2)+'" y="'+(c.y-H/2)+'" width="'+W+'" height="'+H+'" rx="9" fill="var('+bg+')" stroke="var('+bd+')" stroke-width="'+(cur?3.5:1.6)+'"/>'+
+    '<text x="'+c.x+'" y="'+(c.y-4)+'" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">C'+c.id+(f==='bloqueado'?'':' · '+nt[c.id])+'</text>'+
+    '<text x="'+c.x+'" y="'+(c.y+13)+'" text-anchor="middle" font-size="12" fill="var(--ink)">'+esc(c.curto)+'</text></g>'});
+  $('grafo').innerHTML='<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs><g stroke="var(--muted)" stroke-width="1.3">'+e+'</g>'+n;
+  status();
+}
+$('grafo').addEventListener('click',ev=>{const g=ev.target.closest('.node');if(g)escolher(+g.dataset.c)});
+$('grafo').addEventListener('keydown',ev=>{const g=ev.target.closest('.node');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();escolher(+g.dataset.c)}});
+
+/* ===================== CONVERSA ===================== */
+function msg(html,cls='t',acts){const d=document.createElement('div');d.className='msg '+cls;d.innerHTML=html;
+  if(acts&&acts.length){const a=document.createElement('div');a.className='acts';acts.forEach(([t,fn,gh])=>{const b=document.createElement('button');b.type='button';b.textContent=t;if(gh)b.className='ghost';b.addEventListener('click',()=>{a.querySelectorAll('button').forEach(x=>x.disabled=true);fn()});a.appendChild(b)});d.appendChild(a)}
+  $('msgs').appendChild(d);$('msgs').scrollTop=$('msgs').scrollHeight;return d}
+const pre=t=>'<pre>'+esc(t)+'</pre>';
+const tag=(t,k)=>'<span class="tag '+k+'">'+esc(t)+'</span><br>';
+
+function escolher(c){
+  if(S.fase!=='estudo'||S.ocupado)return;
+  const nt=S.notas;
+  if(!liberadoN(nt,c)){
+    const falta=CB[c].pre.filter(p=>nt[p]<DOM);
+    msg(tag('Conceito bloqueado','info')+'<b>C'+c+' '+esc(CB[c].nome)+'</b> ainda está bloqueado. Falta dominar: '+falta.map(p=>'C'+p+' '+esc(CB[p].curto)+' (nota '+nt[p]+')').join(', ')+'.',
+      't',falta.filter(p=>liberadoN(nt,p)).map(p=>['Estudar C'+p,()=>abrir(p)]));return}
+  if(nt[c]>=DOM){const px=proximoN(nt);msg('Você já domina <b>C'+c+' '+esc(CB[c].curto)+'</b> (nota '+nt[c]+').'+(px?' Sugestão: C'+px+' '+esc(CB[px].curto)+'.':''),'t',px?[['Estudar C'+px,()=>abrir(px)]]:[]);return}
+  abrir(c);
+}
+function abrir(c){
+  S.atual=c;S.errSeg[c]=0;desenhar();
+  $('c-tit').textContent='C'+c+' · '+CB[c].nome;
+  msg(tag('Exemplo resolvido','info')+'Vamos estudar <b>'+esc(CB[c].nome)+'</b>. Primeiro, um exemplo:'+pre(EX[c][0])+esc(EX[c][1]));
+  perguntar();
+}
+function perguntar(){
+  const c=S.atual,lista=Q[c],i=S.qi[c]%lista.length;
+  S.q={c,i,tent:0,dica:false};
+  msg(tag('Pergunta '+(S.qi[c]+1),'info')+pre(lista[i][0]));
+  $('resp').value='';botoes();$('resp').focus({preventScroll:true});
+}
+const norm=s=>String(s).toLowerCase().trim().replace(/^['"]|['"]$/g,'').replace(/[\s,]+/g,' ').trim();
+function confereLocal(item,r){const n=norm(r);return [item[1],...item[2]].some(a=>norm(a)===n)}
+function palavrasChave(item,r){if(!item[5])return false;const n=norm(r);return item[5].some(k=>n.includes(k.toLowerCase()))}
+
+async function avaliaModelo(item,r){
+  if(!SAMPLE)return null;
+  const p='Você é o avaliador de um tutor de lógica de programação em Python para iniciantes. Avalie a resposta do aluno.\n\n'+
+   'PERGUNTA:\n'+item[0]+'\n\nRESPOSTA ESPERADA (referência):\n'+item[1]+'\n\nRESPOSTA DO ALUNO:\n'+r+'\n\n'+
+   'Regras: "correta" se a resposta tem o mesmo significado ou o mesmo resultado da esperada (diferenças de formatação, aspas, quebras de linha ou outra solução de código que funcione contam como correta). "parcial" se acerta só parte do essencial. "errada" nos demais casos.\n'+
+   'Responda somente com JSON: {"classificacao":"correta|parcial|errada","comentario":"1 ou 2 frases em português, dirigidas ao aluno; se errada ou parcial, NÃO revele a resposta","dica":"uma dica curta que aponta o erro provável sem revelar a resposta; vazia se correta"}';
+  try{const v=await SAMPLE.json(p,{modelTier:'quick',cache:false});
+    if(v&&['correta','parcial','errada'].includes(v.classificacao))return v;return null}
+  catch(e){if(e&&e.code==='not_granted')SAMPLE=null;llmStatus();return null}
+}
+
+async function responder(){
+  const r=$('resp').value.trim();if(!r||!S.q||S.ocupado)return;
+  const c=S.q.c,item=Q[c][S.q.i];
+  msg(esc(r),'a');$('resp').value='';
+  S.ocupado=true;botoes();
+  let cls,coment='',dicaModelo='';
+  if(confereLocal(item,r))cls='correta';
+  else{const pens=msg('<span class="thinking">Avaliando a resposta…</span>');
+    const v=await avaliaModelo(item,r);pens.remove();
+    if(v){cls=v.classificacao;coment=v.comentario||'';dicaModelo=v.dica||''}
+    else cls=palavrasChave(item,r)?'correta':'errada';}
+  S.ocupado=false;botoes();
+  const antes=S.notas[c];
+  if(cls==='correta'){
+    const ev=(S.q.tent===0&&!S.q.dica)?'primeira':'dica';
+    S.notas[c]=clamp(antes+GANHO[ev]);S.errSeg[c]=0;
+    msg(tag(ev==='primeira'?'Certo de primeira · +15':'Certo depois da dica · +7','ok')+esc(coment||'Isso mesmo.')+' '+esc(item[4])+'<br><small>Nota de C'+c+': '+antes+' → '+S.notas[c]+'</small>');
+    depois(c,antes);
+  }else if(cls==='parcial'){
+    S.notas[c]=clamp(antes+GANHO.parcial);S.errSeg[c]=0;
+    msg(tag('Parcialmente certo · +5','mid')+esc(coment||'Você acertou parte.')+'<br>Solução: '+esc(item[4])+'<br><small>Nota de C'+c+': '+antes+' → '+S.notas[c]+'</small>');
+    depois(c,antes);
+  }else if(S.q.tent===0&&!S.q.dica){
+    S.q.tent=1;S.q.dica=true;
+    msg(tag('Ainda não','no')+(coment?esc(coment)+' ':'')+'<b>Dica:</b> '+esc(dicaModelo||item[3])+'<br>Tente de novo.');
+  }else{
+    S.notas[c]=clamp(antes+GANHO.erro);S.errSeg[c]++;
+    msg(tag('Errado depois da dica · −5','no')+(coment?esc(coment)+'<br>':'')+'<b>Solução comentada:</b> '+esc(item[4])+(item[1].includes('\n')?pre(item[1]):' Resposta: <code>'+esc(item[1])+'</code>')+'<br><small>Nota de C'+c+': '+antes+' → '+S.notas[c]+'</small>');
+    if(S.errSeg[c]>=2){S.errSeg[c]=0;revisao(c)}
+    depois(c,antes);
+  }
+}
+function revisao(c){
+  const pre_=CB[c].pre;
+  if(pre_.length){const p=pre_.slice().sort((x,y)=>S.notas[x]-S.notas[y]||x-y)[0];
+    msg(tag('Revisão','info')+'Dois erros seguidos em C'+c+'. Antes de continuar, vamos relembrar o pré-requisito com menor nota, <b>C'+p+' '+esc(CB[p].nome)+'</b> (nota '+S.notas[p]+'):'+pre(EX[p][0])+esc(EX[p][1]));}
+  else msg(tag('Revisão','info')+'Dois erros seguidos. C'+c+' não tem pré-requisito, então vamos rever o exemplo resolvido deste conceito:'+pre(EX[c][0])+esc(EX[c][1]));
+}
+function depois(c,antes){
+  S.qi[c]++;desenhar();
+  if(antes<DOM&&S.notas[c]>=DOM){
+    const novos=CONC.filter(k=>k.pre.includes(c)&&liberadoN(S.notas,k.id)).map(k=>'C'+k.id+' '+esc(k.curto));
+    const px=proximoN(S.notas);S.q=null;botoes();
+    msg(tag('Conceito dominado','ok')+'Você chegou a '+S.notas[c]+' em <b>C'+c+' '+esc(CB[c].curto)+'</b>.'+(novos.length?' Liberado agora: '+novos.join(', ')+'.':'')+(px?' Sugestão: <b>C'+px+' '+esc(CB[px].curto)+'</b>, o conceito liberado de nível mais baixo e menor nota.':' Você dominou todos os conceitos!'),
+      't',px?[['Estudar C'+px,()=>abrir(px)]]:[]);
+    return}
+  perguntar();
+}
+function pedirDica(){
+  if(!S.q||S.ocupado)return;const item=Q[S.q.c][S.q.i];
+  if(S.q.dica){msg('Você já recebeu a dica desta pergunta. Tente responder; se errar, mostro a solução.');return}
+  S.q.dica=true;msg(tag('Dica pedida · o acerto vale +7','mid')+esc(item[3]));
+}
+function botoes(){const on=S.fase==='estudo'&&!!S.q&&!S.ocupado;$('b-env').disabled=!on;$('b-dica').disabled=!on}
+
+/* ===================== DIAGNÓSTICO ===================== */
+function diag(){
+  const i=S.di,d=DIAG[i];
+  $('d-prog').textContent='Questão '+(i+1)+' de '+DIAG.length;$('d-bar').style.width=(i/DIAG.length*100)+'%';
+  $('d-tit').textContent='Diagnóstico';$('d-q').innerHTML=pre(d[1]);
+  $('d-opts').innerHTML=d[2].map((o,k)=>'<button type="button" data-k="'+k+'">'+esc(o)+'</button>').join('');
+}
+$('d-opts').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
+  const d=DIAG[S.di];S.notas[d[0]]=clamp(S.notas[d[0]]+(+b.dataset.k===d[3]?GANHO.diag_ok:GANHO.diag_erro));
+  S.di++;if(S.di<DIAG.length)diag();else fimDiag()});
+function fimDiag(){
+  const ac=DIAG.filter(d=>S.notas[d[0]]>0).length;tela('estudo');desenhar();botoes();
+  const px=proximoN(S.notas);
+  msg(tag('Diagnóstico concluído','info')+'Olá, '+esc(S.apelido)+'! Você acertou <b>'+ac+' de 12</b>. Cada acerto deu 25 pontos ao conceito da questão. Um conceito só é liberado quando todos os seus pré-requisitos estão dominados (nota 75 ou mais), por isso os outros ainda estão cinza.'+(px?' Sugestão para começar: <b>C'+px+' '+esc(CB[px].curto)+'</b>.':''),
+   't',px?[['Estudar C'+px,()=>abrir(px)]]:[]);
+}
+
+/* ===================== CENÁRIOS SIMULADOS (mesmo motor) ===================== */
+const DIAGC=DIAG.map(d=>d[0]);
+function simular(diagOk,resp,nq=30){
+  const nt=novoNotas();DIAGC.forEach(c=>{if(diagOk(c))nt[c]=clamp(nt[c]+GANHO.diag_ok)});
+  const posDiag={};CONC.forEach(c=>posDiag[c.id]=faixaN(nt,c.id));
+  const att={},err={};CONC.forEach(c=>{att[c.id]=0;err[c.id]=0});
+  const rev=[];let dicas=0,feitas=0;
+  for(let i=0;i<nq;i++){const c=proximoN(nt);if(c===null)break;
+    const o=resp(att[c],c);att[c]++;feitas++;if(o==='dica'||o==='erro')dicas++;
+    nt[c]=clamp(nt[c]+GANHO[o]);err[c]=o==='erro'?err[c]+1:0;
+    if(err[c]>=2){const pr=CB[c].pre;rev.push([i+1,c,pr.length?pr.slice().sort((x,y)=>nt[x]-nt[y]||x-y)[0]:null]);err[c]=0}}
+  return {nt,posDiag,rev,dicas,feitas,prox:proximoN(nt)}
+}
+const CENARIOS=[
+ ['Acerta tudo',c=>true,()=>'primeira'],
+ ['Erra tudo',c=>false,()=>'erro'],
+ ['Misto',c=>[1,2,3,4,5,7,14,16].includes(c),(a,c)=>c<=5?'primeira':c===6?['erro','erro','dica','primeira','primeira','primeira','primeira'][Math.min(a,6)]:['dica','primeira'][a%2]]];
+function rodarCenarios(){
+  let h='<table><thead><tr><th>Cenário</th><th class="n">Dominados</th><th class="n">Em progresso</th><th class="n">Iniciantes</th><th class="n">Bloqueados</th><th>Dicas · revisões · sugestão final</th></tr></thead><tbody>';
+  let txt='Cenário\tDominados\tEm progresso\tIniciantes\tBloqueados\n';
+  CENARIOS.forEach(([nome,dOk,resp])=>{const r=simular(dOk,resp);const f={};CONC.forEach(c=>f[c.id]=faixaN(r.nt,c.id));
+    const lista=k=>CONC.filter(c=>f[c.id]===k).map(c=>'C'+c.id+'='+r.nt[c.id]);
+    const cnt=k=>CONC.filter(c=>f[c.id]===k).length;
+    h+='<tr><td><b>'+nome+'</b><br><small>'+esc(lista('dominado').concat(lista('progresso'),lista('iniciante')).join(', '))+'</small></td><td class="n">'+cnt('dominado')+'</td><td class="n">'+cnt('progresso')+'</td><td class="n">'+cnt('iniciante')+'</td><td class="n">'+cnt('bloqueado')+'</td><td>'+r.dicas+' · '+r.rev.length+(r.rev.length?' (1ª: C'+r.rev[0][1]+(r.rev[0][2]?' → rever C'+r.rev[0][2]:' → exemplo de novo')+')':'')+' · '+(r.prox?'C'+r.prox:'—')+'</td></tr>';
+    txt+=nome+'\t'+cnt('dominado')+'\t'+cnt('progresso')+'\t'+cnt('iniciante')+'\t'+cnt('bloqueado')+'\n'});
+  $('sim-out').innerHTML=h+'</tbody></table>';
+  const b=document.createElement('button');b.type='button';b.className='ghost';b.textContent='Copiar tabela';
+  b.addEventListener('click',()=>{navigator.clipboard.writeText(txt).then(()=>b.textContent='Copiado',()=>b.textContent='Não foi possível copiar')});
+  $('sim-out').appendChild(b);
+}
+$('b-sim').addEventListener('click',rodarCenarios);
+
+/* ===================== LIGAÇÕES ===================== */
+$('f-inicio').addEventListener('submit',ev=>{ev.preventDefault();S.apelido=$('apelido').value.trim()||'Aluno';S.di=0;tela('diag');diag()});
+$('f-resp').addEventListener('submit',ev=>{ev.preventDefault();responder()});
+$('resp').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();responder()}});
+$('b-dica').addEventListener('click',pedirDica);
+function llmStatus(){$('llm-st').textContent=SAMPLE?'Respostas abertas avaliadas por um modelo Claude (Anthropic).':'Modelo de linguagem indisponível nesta visualização: o tutor confere as respostas pelo gabarito.'}
+llmStatus();botoes();
+if(window.claude&&typeof window.claude.use==='function'){window.claude.use('sample').then(s=>{SAMPLE=s||null;llmStatus()},()=>{})}
+
+if(location.hash==='#cenarios'){$('sim').open=true;tela('estudo');desenhar();rodarCenarios()}
+/* Demonstração para captura de tela: abre a página com #demonstracao */
+if(location.hash==='#demonstracao'){
+  S.apelido='Ana';[1,2,3,4,5,7,14,16].forEach(c=>S.notas[c]=25);tela('estudo');desenhar();botoes();
+  msg(tag('Diagnóstico concluído','info')+'Olá, Ana! Você acertou <b>8 de 12</b>. Cada acerto deu 25 pontos ao conceito da questão. Sugestão para começar: <b>C1 Variáveis</b>.');
+  abrir(1);msg('5','a');S.notas[1]=40;S.qi[1]=1;
+  msg(tag('Certo de primeira · +15','ok')+'Isso mesmo. '+esc(Q[1][0][4])+'<br><small>Nota de C1: 25 → 40</small>');
+  perguntar();msg('10','a');S.q.tent=1;S.q.dica=true;
+  msg(tag('Ainda não','no')+'<b>Dica:</b> '+esc(Q[1][1][3])+'<br>Tente de novo.');desenhar();
+}
+}
+</script>
+</body>
+</html>
